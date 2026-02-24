@@ -1,0 +1,56 @@
+Frontend Design System & Theme Specification
+─────────────────────────────────────────────
+Multimodal AI: Image Captioning Engine  ▸  Deep Space / Neural Dark Theme
+
+0. THE CURSOR PROMPT (Copy & Paste This)
+Paste the following block directly into Cursor's Composer or AI Chat to scaffold the entire frontend:
+
+  ▸ CURSOR PROMPT — START
+  
+  Build a React + Three.js + Framer Motion frontend for a Multimodal AI
+  Image Captioning system. Theme: DEEP SPACE / NEURAL DARK.
+  
+  TECH STACK:
+  - React 18 + Vite
+  - Three.js + @react-three/fiber + @react-three/drei (3D background)
+  - Framer Motion (all UI animations + page transitions)
+  - Tailwind CSS (utility styling, NO component libraries)
+  - Recharts (BLEU/ROUGE animated metric charts)
+  - react-dropzone (drag-and-drop image upload)
+  - Axios (API calls to Python FastAPI backend)
+  
+  COLOR PALETTE:
+  bg-deep: #0A0A0F | bg-nebula: #0D0D1A | bg-card: #1A1A35
+  accent-purple: #7B2FBE | accent-violet: #9D4EDD
+  accent-cyan: #00D4FF | accent-pink: #FF2D78 | success: #00FF88
+  text-primary: #E8E8FF | text-muted: #AAAACC
+  
+  TYPOGRAPHY:
+  Headings: 'Space Grotesk' (Google Fonts) | Body: 'Inter' | Code: 'JetBrains Mono'
+  
+  PAGES TO BUILD:
+  1. /  - Hero Landing Page
+  2. /caption - Image Upload & Caption Generator
+  3. /results - BLEU / ROUGE Metrics Dashboard
+  4. /gallery - Image Caption Gallery
+  5. /architecture - 3D Neural Network Visualizer
+  
+  3D ELEMENTS (Three.js):
+  - Animated particle starfield in the background (3000+ particles)
+  - Rotating 3D neural network orb on the hero page (connected nodes)
+  - Floating 3D image cube that rotates on the caption page
+  - Interactive 3D encoder-decoder architecture diagram
+  - Glowing token flow animation from image to text
+  
+  ANIMATIONS (Framer Motion):
+  - Page transitions: slide-up + fade (0.4s ease-out)
+  - Caption typewriter effect: letter-by-letter reveal
+  - Upload zone: pulsing neon border glow on drag-over
+  - Processing: orbital loading ring (cyan glow, 1.5s loop)
+  - Metric cards: count-up animation on number reveal
+  - Staggered card entrance: 0.1s delay between each card
+  - Hover: card lift with purple glow shadow on all cards
+  
+  ▸ CURSOR PROMPT — END
+
+[Full frontend specification document content as provided...]

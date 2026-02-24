@@ -1,0 +1,173 @@
+MULTIMODAL AI
+Image Captioning with Vision + Transformer Decoder
+─────────────────────────────────────────────
+CNN / ViT  ▸  Encoder-Decoder  ▸  BLEU & ROUGE  ▸  Beam Search
+Full Capstone Project Documentation
+
+1. Project Overview
+This project implements a complete multimodal deep learning pipeline that takes an image as input and automatically generates a natural language description (caption). It combines the power of computer vision (CNN or ViT encoder) with the sequence modelling capability of a Transformer decoder — a fundamental architecture behind models like DALL-E, Flamingo, and GPT-4V.
+
+1.1 Motivation
+Image captioning sits at the intersection of computer vision and natural language processing. It has real-world applications in:
+▸	Accessibility tools for visually impaired users
+▸	Automated content tagging for media libraries
+▸	Medical imaging report generation
+▸	Social media and e-commerce product description automation
+▸	Robotics and autonomous systems scene understanding
+
+1.2 Core Objective
+Build an end-to-end encoder-decoder multimodal model where:
+▸	A CNN (ResNet-50/101) or Vision Transformer (ViT-B/16) extracts rich image feature representations
+▸	A Transformer decoder autoregressively generates token-by-token natural language captions
+▸	The model is trained on a subset of COCO or Flickr8k and evaluated with BLEU & ROUGE metrics
+▸	Two decoding strategies — greedy decoding vs. beam search — are compared systematically
+
+2. Technical Architecture
+2.1 System Architecture Overview
+The full pipeline follows an encoder → bridge → decoder flow:
+
+[ Image ] → [ CNN / ViT Encoder ] → [ Feature Projection ] → [ Transformer Decoder ] → [ Caption ]
+
+2.2 Image Encoder
+Option A: ResNet (CNN-based)
+Use ResNet-50 or ResNet-101 pretrained on ImageNet. Extract features from the penultimate layer (before the classification head). This gives a spatial feature map of shape [B, 2048, 7, 7] which is then flattened and projected.
+▸	Library: torchvision.models.resnet50(pretrained=True)
+▸	Feature size: 2048-dimensional spatial features
+▸	Frozen or fine-tuned (experiment both)
+
+Option B: ViT (Vision Transformer)
+Use ViT-B/16 from HuggingFace. Extract patch embeddings from the [CLS] token and all patch tokens. ViT naturally produces sequence-like features, making it a cleaner fit for Transformer decoders.
+▸	Library: transformers.ViTModel from HuggingFace
+▸	Patch tokens: 197 tokens (196 patches + 1 CLS) of 768 dimensions
+▸	Better for cross-attention alignment with decoder
+
+2.3 Feature Projection Bridge
+Since encoder and decoder live in potentially different dimension spaces, a linear projection layer maps visual features into the decoder's model dimension:
+Linear(encoder_dim → d_model)  +  LayerNorm  +  Positional Encoding
+
+2.4 Transformer Decoder
+A custom Transformer decoder (or GPT-2 fine-tuned) processes the token sequence while attending over visual features via cross-attention:
+▸	Self-attention (masked) on caption tokens
+▸	Cross-attention between caption tokens and image feature sequence
+▸	Feed-forward layers with GELU activation
+▸	Learnable token embeddings + sinusoidal or learned positional encodings
+▸	Output projection to vocabulary logits → softmax
+
+Hyperparameters (recommended starting point):
+d_model	512 — Embedding and model dimension
+N layers	4-6 — Number of Transformer decoder layers
+Heads	8 — Multi-head attention heads
+d_ff	2048 — Feed-forward hidden dimension
+Dropout	0.1 — Applied to attention weights and FFN
+
+3. Dataset
+3.1 Dataset Options
+Two primary datasets are recommended for this project scale:
+
+COCO Captions (Mini subset)
+▸	Full dataset: 118K images with 5 captions each
+▸	Mini subset: 10K-20K images for faster iteration
+▸	Download: via pycocotools or HuggingFace datasets
+▸	Format: image + list of 5 reference captions
+
+Flickr8k
+▸	8,091 images with 5 captions each = 40,455 caption pairs
+▸	Smaller and faster to train on
+▸	Standard academic benchmark for captioning
+▸	Download: Kaggle or HuggingFace (jmhessel/flickr8k)
+
+3.2 Data Preprocessing Pipeline
+Images:
+–	Resize to 224×224 (ResNet/ViT input size)
+–	Normalize: mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]
+–	Apply augmentation (random flip, crop) for training
+
+Captions:
+–	Lowercase, remove punctuation
+–	Add <START> and <END> tokens
+–	Build vocabulary with min_freq threshold (e.g., 5)
+–	Pad to max_length with <PAD> tokens
+–	Use one of the 5 captions randomly per training step
+
+4. Training Strategy
+4.1 Loss Function & Optimizer
+▸	Loss: CrossEntropyLoss on vocabulary logits (ignoring PAD tokens)
+▸	Optimizer: Adam with learning rate 3e-4
+▸	Learning rate scheduler: Cosine annealing or ReduceLROnPlateau
+▸	Gradient clipping: max_norm=1.0 to prevent exploding gradients
+▸	Batch size: 32-64 (adjust based on GPU memory)
+
+4.2 Training Loop
+Standard teacher-forcing during training: ground-truth tokens are fed as decoder input rather than predicted tokens. This speeds up convergence significantly.
+
+4.3 Experiment Tracking
+▸	Use Weights & Biases (wandb) or TensorBoard for live loss curves
+▸	Log: train loss, val loss, BLEU-4 score per epoch
+▸	Save model checkpoints every N epochs
+▸	Early stopping with patience=5 epochs
+
+5. Decoding Strategies
+5.1 Greedy Decoding
+At each step, select the token with the highest softmax probability. Fast and deterministic but may produce suboptimal captions.
+w_t = argmax P(w | w_1, ..., w_{t-1}, image)
+
+5.2 Beam Search
+Maintain K=3 or K=5 candidate sequences (beams) at each step and expand all. Select the highest-scoring complete sequence. Generally produces better captions at the cost of compute.
+▸	Beam width: 3 or 5 (tune as hyperparameter)
+▸	Length penalty: apply alpha=0.7 to favor longer captions
+▸	Stop condition: <END> token or max_length=50 tokens
+
+5.3 Expected Comparison Results
+Typically, beam search outperforms greedy by 3-8 BLEU points on standard benchmarks. You will compare the two approaches across BLEU-1, BLEU-4, and ROUGE-L.
+
+6. Evaluation Metrics
+Metric	Method	Meaning	Goal
+BLEU-1	Unigram overlap	Higher = better word match	Target: > 0.60
+BLEU-4	4-gram overlap	Fluency & n-gram accuracy	Target: > 0.25
+ROUGE-L	Longest common subseq.	Structural similarity	Target: > 0.45
+CIDEr	Consensus-based	Human alignment score	Bonus metric
+
+Use the nltk.translate.bleu_score and rouge_score Python libraries. Evaluate on the held-out test set with all 5 reference captions per image.
+
+7. Project Timeline & Phases
+Phase	Task	Timeline	Deliverable
+Phase 1	Data Preparation	Week 1-2	Dataset download, preprocessing pipeline, tokenization
+Phase 2	Feature Extraction	Week 2-3	CNN/ViT encoder setup, feature embedding layer
+Phase 3	Decoder Build	Week 3-4	Transformer decoder, attention mechanism, cross-attention
+Phase 4	Training	Week 4-5	Full model training, loss tracking, validation curves
+Phase 5	Decoding Strategy	Week 5-6	Greedy vs beam search implementation & comparison
+Phase 6	Evaluation & UI	Week 6-7	BLEU/ROUGE scoring, results analysis, frontend build
+
+8. Tech Stack & Dependencies
+8.1 Core ML Stack
+▸	PyTorch 2.x — Core deep learning framework
+▸	torchvision — ResNet models and image transforms
+▸	HuggingFace Transformers — ViT, optional GPT-2 decoder
+▸	HuggingFace Datasets — Dataset loading (COCO, Flickr8k)
+▸	NLTK — BLEU score computation
+▸	rouge-score — ROUGE metric evaluation
+
+8.2 Training & Experiment Tracking
+▸	Weights & Biases (wandb) — Live metric dashboards
+▸	TensorBoard — Loss and learning rate curves
+▸	tqdm — Training progress bars
+
+8.3 Infrastructure
+▸	Google Colab Pro / Kaggle Notebooks (free GPU)
+▸	CUDA 11.8+ with cuDNN for GPU acceleration
+▸	Python 3.10+
+
+9. Expected Deliverables
+▸	Trained model checkpoint (.pt file)
+▸	Jupyter Notebook: full pipeline (data → train → evaluate)
+▸	Results table: BLEU/ROUGE for greedy vs. beam search
+▸	Qualitative output gallery: sample images with generated captions
+▸	Interactive frontend (3D animated UI) for live image upload + captioning
+▸	Full project report & presentation slides
+
+10. Stretch Goals
+▸	Attention visualization: heatmap showing which image regions the decoder attends to when generating each word
+▸	CLIP encoder: replace CNN/ViT with OpenAI CLIP for zero-shot generalization
+▸	Multi-language captioning: add multilingual decoder
+▸	Real-time inference API: FastAPI backend serving the model
+▸	Mobile deployment: ONNX export for on-device inference

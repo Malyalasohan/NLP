@@ -1,0 +1,293 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+@import "tailwindcss";
+
+/* Custom theme variables */
+@theme {
+  --color-space-black: #0A0A0F;
+  --color-space-dark: #0D0D1A;
+  --color-nebula: #12122A;
+  --color-card: #1A1A35;
+  --color-purple: #7B2FBE;
+  --color-violet: #9D4EDD;
+  --color-cyan-glow: #00D4FF;
+  --color-pink-hot: #FF2D78;
+  --color-matrix: #00FF88;
+  --color-star-white: #E8E8FF;
+  --color-dim-star: #AAAACC;
+  --color-dark-nebula: #2A2A50;
+
+  --font-family-space: 'Space Grotesk', sans-serif;
+  --font-family-body: 'Inter', sans-serif;
+  --font-family-mono: 'JetBrains Mono', monospace;
+}
+
+/* Base styles */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background-color: var(--color-space-black);
+  color: var(--color-star-white);
+  font-family: var(--font-family-body);
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-family-space);
+}
+
+/* Glass card component */
+.glass-card {
+  background-color: rgba(26, 26, 53, 0.6);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(157, 78, 221, 0.2);
+  border-radius: 16px;
+}
+
+/* Neon button */
+.neon-button {
+  background: linear-gradient(to right, #7B2FBE, #9D4EDD);
+  color: var(--color-star-white);
+  font-weight: 600;
+  padding: 12px 24px;
+  border-radius: 8px;
+  transition: all 0.3s;
+  border: none;
+  cursor: pointer;
+}
+
+.neon-button:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 24px rgba(123, 47, 190, 0.6);
+}
+
+.neon-button:active {
+  transform: scale(0.95);
+}
+
+/* Gradient text */
+.gradient-text {
+  background: linear-gradient(to right, #7B2FBE, #00D4FF, #FF2D78);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+/* Upload zone */
+.upload-zone {
+  border: 2px dashed rgba(157, 78, 221, 0.4);
+  border-radius: 12px;
+  padding: 32px;
+  transition: all 0.3s;
+}
+
+.upload-zone:hover {
+  border-color: var(--color-cyan-glow);
+  box-shadow: 0 0 24px rgba(0, 212, 255, 0.6);
+}
+
+.upload-zone-active {
+  border-color: var(--color-cyan-glow);
+  border-style: solid;
+  box-shadow: 0 0 24px rgba(0, 212, 255, 0.6);
+  transform: scale(1.02);
+}
+
+/* Metric badges */
+.metric-badge {
+  font-family: var(--font-family-mono);
+  font-size: 0.875rem;
+  padding: 4px 12px;
+  border-radius: 9999px;
+}
+
+.metric-badge-high {
+  background-color: rgba(0, 255, 136, 0.2);
+  color: var(--color-matrix);
+  border: 1px solid rgba(0, 255, 136, 0.4);
+}
+
+.metric-badge-medium {
+  background-color: rgba(0, 212, 255, 0.2);
+  color: var(--color-cyan-glow);
+  border: 1px solid rgba(0, 212, 255, 0.4);
+}
+
+.metric-badge-low {
+  background-color: rgba(255, 45, 120, 0.2);
+  color: var(--color-pink-hot);
+  border: 1px solid rgba(255, 45, 120, 0.4);
+}
+
+/* Utility classes */
+.text-shadow-glow {
+  text-shadow: 0 0 20px currentColor;
+}
+
+.perspective-1000 {
+  perspective: 1000px;
+}
+
+.transform-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0D0D1A;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #7B2FBE, #9D4EDD);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #9D4EDD, #00D4FF);
+}
+
+/* Smooth page transitions */
+.page-transition {
+  animation: pageEnter 0.4s ease-out;
+}
+
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Typewriter cursor */
+.typewriter-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1.2em;
+  background: #00D4FF;
+  margin-left: 2px;
+  animation: blink 1s infinite;
+}
+
+@keyframes blink {
+
+  0%,
+  49% {
+    opacity: 1;
+  }
+
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Orbital loader */
+@keyframes orbit {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.orbital-ring {
+  animation: orbit 1.5s linear infinite;
+}
+
+/* Glowing border animation */
+@keyframes borderGlow {
+
+  0%,
+  100% {
+    border-color: rgba(123, 47, 190, 0.6);
+    box-shadow: 0 0 20px rgba(123, 47, 190, 0.4);
+  }
+
+  50% {
+    border-color: rgba(0, 212, 255, 0.8);
+    box-shadow: 0 0 30px rgba(0, 212, 255, 0.6);
+  }
+}
+
+.animate-border-glow {
+  animation: borderGlow 3s ease-in-out infinite;
+}
+
+/* Float animation */
+@keyframes float {
+
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+
+  50% {
+    transform: translateY(-20px);
+  }
+}
+
+.animate-float {
+  animation: float 3s ease-in-out infinite;
+}
+
+/* Pulse glow animation */
+@keyframes pulse-glow {
+
+  0%,
+  100% {
+    opacity: 1;
+    box-shadow: 0 0 20px rgba(123, 47, 190, 0.6);
+  }
+
+  50% {
+    opacity: 0.8;
+    box-shadow: 0 0 40px rgba(123, 47, 190, 0.9);
+  }
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+/* Slow spin */
+@keyframes spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin-slow {
+  animation: spin-slow 8s linear infinite;
+}
